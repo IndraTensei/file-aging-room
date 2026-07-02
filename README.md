@@ -1,21 +1,21 @@
-# 🕰️ File Aging Room
+# File Aging Room
 
-> *Make file metadata fun again!*
+&gt; *Make file metadata fun again!*
 
 Ever wondered how old your files really are? Not just "42 days ago" — but in **dog years**, **hamster years**, or compared to the launch of the iPhone? File Aging Room is a playful CLI tool that turns boring file metadata into delightful, relatable comparisons.
 
-## ✨ Features
+## Features
 
-- 🎂 **Age in fun units** — See your file's age in dog years, cat years, hamster years, mayfly lifespans, and more
-- 🏛️ **Historical comparisons** — "This file is older than ChatGPT" hits different
-- 📊 **Full metadata** — Size, permissions, inode, timestamps
-- 🔐 **Optional hashing** — MD5, SHA-1, SHA-256, SHA-512
-- 📦 **Batch mode** — Analyze multiple files at once
-- 📋 **JSON output** — Machine-readable when you need it
-- 🎨 **File type emojis** — Because 🐍 Python files deserve love
-- 💭 **Mood indicator** — Is your file a baby 🌱 or a digital fossil 🦕?
+- **Age in fun units** — See your file's age in dog years, cat years, hamster years, mayfly lifespans, and more
+- **Historical comparisons** — "This file is older than ChatGPT" hits different
+- **Full metadata** — Size, permissions, inode, timestamps
+- **File content analysis** — Line count, word count, character count for text files
+- **File comparison** — Compare the ages of two files with --compare
+- **Optional hashing** — MD5, SHA-1, SHA-256, SHA-512
+- **Batch mode** — Analyze multiple files at once
+- **JSON output** — Machine-readable when you need it
 
-## 🚀 Installation
+## Installation
 
 ### Quick run (no install)
 ```bash
@@ -38,7 +38,7 @@ file-aging-room myfile.txt
 
 **Requirements:** Python 3.6+ (no external dependencies!)
 
-## 📖 Usage
+## Usage
 
 ### Basic usage
 ```bash
@@ -47,36 +47,54 @@ file-aging-room myfile.txt
 
 Output:
 ```
-  📄  File Aging Room Report
-  ──────────────────────────────────────────────────
-  📁 /home/user/myfile.txt
+  File Aging Room Report
+  --------------------------------------------------
+  /home/user/myfile.txt
 
-  📊 Basic Info:
-  • Size: 2.3 KB
-  • Permissions: 644
-  • Inode: 1234567
+  Basic Info:
+  - Size: 2.3 KB
+  - Permissions: 644
+  - Inode: 1234567
+  - Lines: 150
+  - Words: 1,245
+  - Characters: 7,893
 
-  🕰️  Age Report:
-  • Created:  2024-03-15 14:22:01  (118.3 days ago)
-  • Modified: 2024-07-01 09:15:33  (10.5 days ago)
-  • Accessed: 2024-07-08 18:45:12  (2.8 days ago)
+  Age Report:
+  - Created:  2024-03-15 14:22:01  (118.3 days ago)
+  - Modified: 2024-07-01 09:15:33  (10.5 days ago)
+  - Accessed: 2024-07-08 18:45:12  (2.8 days ago)
 
-  🏛️  Historical Comparison:
-  • This file was created older than the iPhone 16 release (2024-09-10)
+  Historical Comparison:
+  - This file was created older than the iPhone 16 release (2024-09-10)
 
-  🎪 Fun Age Units (since creation):
-  • 828.1 dog years
-  • 647.5 cat years
-  • 1,064.7 hamster years
-  • 35.4 turtle years
-  • 59.1 parrot years
-  • 319.5 rabbit years
-  • 198.0 goldfish years
-  • 0.946 redwood tree years
-  • 118,272.0 mayfly lifespans
-  • 0.000002 galactic years
+  Fun Age Units (since creation):
+  - 828.1 dog years
+  - 647.5 cat years
+  - 1,064.7 hamster years
+  - 0.946 redwood tree years
 
-  💭 Mood: 🌿 Growing up nicely. A young, vibrant file.
+  Mood: Growing up nicely. A young, vibrant file.
+```
+
+### Compare two files
+```bash
+file-aging-room --compare file1.py file2.py
+```
+
+Output:
+```
+  File Age Comparison
+  --------------------------------------------------
+
+  File 1: file1.py
+    Created: 2024-01-15 10:30:00
+    Age: 168.5 days
+
+  File 2: file2.py
+    Created: 2024-03-20 14:45:00
+    Age: 102.3 days
+
+  Result: File 1 is OLDER by 66.2 days
 ```
 
 ### Include file hash
@@ -99,7 +117,7 @@ file-aging-room --batch *.py *.md *.json
 file-aging-room --no-fun important.docx
 ```
 
-## 🎯 Examples
+## Examples
 
 **Check your SSH key's age:**
 ```bash
@@ -116,30 +134,35 @@ file-aging-room .git/HEAD
 file-aging-room --batch .bashrc .vimrc .gitconfig
 ```
 
+**Compare two files' ages:**
+```bash
+file-aging-room --compare old_version.py new_version.py
+```
+
 **Pipe JSON to jq:**
 ```bash
 file-aging-room --json --hash sha256 backup.tar.gz | jq '."backup.tar.gz".hash'
 ```
 
-## 🛠️ Command Reference
+## Command Reference
 
 | Flag | Description |
 |------|-------------|
 | `files` | One or more files to analyze |
+| `--compare FILE1 FILE2` | Compare ages of two files |
 | `--hash ALGO` | Include file hash (md5, sha1, sha256, sha512) |
 | `--no-fun` | Skip fun age comparisons |
 | `--json` | Output as JSON |
 | `--batch` | Summary mode for multiple files |
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Here are some ideas:
 
 - Add more historical events
-- Add more fun age units (tortoise years? 🐢)
-- Add file content analysis (line count, word count)
-- Add a `--compare` mode to compare two files' ages
+- Add more fun age units
 - Add color themes
+- Add file type-specific analysis
 
 1. Fork the repo
 2. Create your feature branch (`git checkout -b feature/amazing-feature`)
@@ -147,10 +170,10 @@ Contributions are welcome! Here are some ideas:
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## 📜 License
+## License
 
 MIT License — use it, modify it, share it. Have fun!
 
 ---
 
-*Because every file has a story to tell.* 📖✨
+*Because every file has a story to tell.*
