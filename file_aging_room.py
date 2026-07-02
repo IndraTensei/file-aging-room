@@ -19,10 +19,13 @@ from pathlib import Path
 # Each entry: (date_str, description)
 # Sorted newest → oldest so we find the most recent event the file is older than.
 HISTORICAL_EVENTS = [
+    ("2026-01-01", "the launch of DeepSeek-V3"),
     ("2025-06-01", "the release of the Nintendo Switch 2"),
     ("2025-03-01", "the launch of GPT-5"),
+    ("2024-12-01", "the release of Apple Intelligence"),
     ("2024-11-05", "the 2024 US Presidential Election"),
     ("2024-09-10", "the iPhone 16 release"),
+    ("2024-05-01", "the launch of Claude 3.5 Sonnet"),
     ("2024-02-15", "the launch of Sora (OpenAI's video model)"),
     ("2023-11-30", "ChatGPT's 1st birthday"),
     ("2023-09-20", "the release of the iPhone 15"),
@@ -40,7 +43,7 @@ HISTORICAL_EVENTS = [
     ("2018-03-18", "the Cambridge Analytica scandal"),
     ("2017-10-01", "the iPhone X release"),
     ("2017-06-16", "the release of the Nintendo Switch"),
-    ("2016-07-06", "Pokémon GO launch"),
+    ("2016-07-06", "Pokemon GO launch"),
     ("2016-03-09", "AlphaGo beat Lee Sedol"),
     ("2015-10-21", "Back to the Future Part II's 'future' date"),
     ("2014-11-26", "the launch of Amazon Echo / Alexa"),
@@ -177,6 +180,78 @@ def get_file_age(filepath: str) -> dict:
     }
 
 
+def get_file_content_info(filepath: str) -> dict | None:
+    """Get content information for text files (line count, word count)."""
+    text_extensions = {
+        '.py', '.js', '.ts', '.go', '.rs', '.rb', '.java', '.c', '.cpp', '.h',
+        '.html', '.css', '.json', '.yaml', '.yml', '.toml', '.xml', '.md', 
+        '.txt', '.sh', '.bash', '.zsh', '.fish', '.sql', '.csv', '.dockerfile',
+        '.txt', '.rst', '.tex', '.bat', '.ps1'
+    }
+    ext = Path(filepath).suffix.lower()
+    name = Path(filepath).name.lower()
+    
+    if ext not in text_extensions and name != 'dockerfile' and name != 'makefile':
+        return None
+    
+    try:
+        with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
+            content = f.read()
+            lines = content.count('\n') + 1 if content else 0
+            words = len(content.split())
+            chars = len(content)
+            return {
+                'lines': lines,
+                'words': words,
+                'characters': chars
+            }
+    except Exception:
+        return None
+
+
+def compare_files(file1: str, file2: str) -> str:
+    """Compare the ages of two files."""
+    if not os.path.exists(file1):
+        return f"File not found: {file1}"
+    if not os.path.exists(file2):
+        return f"File not found: {file2}"
+    
+    info1 = get_file_age(file1)
+    info2 = get_file_age(file2)
+    
+    dt1 = datetime.fromtimestamp(info1['created'])
+    dt2 = datetime.fromtimestamp(info2['created'])
+    
+    lines = []
+    lines.append("")
+    lines.append("  File Age Comparison")
+    lines.append("  " + "─" * 50)
+    lines.append("")
+    lines.append(f"  File 1: {file1}")
+    lines.append(f"    Created: {dt1.strftime('%Y-%m-%d %H:%M:%S')}")
+    lines.append(f"    Age: {info1['age_created_days']:.1f} days")
+    lines.append("")
+    lines.append(f"  File 2: {file2}")
+    lines.append(f"    Created: {dt2.strftime('%Y-%m-%d %H:%M:%S')}")
+    lines.append(f"    Age: {info2['age_created_days']:.1f} days")
+    lines.append("")
+    
+    if info1['created'] < info2['created']:
+        delta = info2['age_created_days'] - info1['age_created_days']
+        lines.append(f"  Result: File 1 is OLDER by {abs(delta):.1f} days")
+    elif info2['created'] < info1['created']:
+        delta = info1['age_created_days'] - info2['age_created_days']
+        lines.append(f"  Result: File 2 is OLDER by {abs(delta):.1f} days")
+    else:
+        lines.append("  Result: Both files were created at the same time")
+    
+    lines.append("")
+    lines.append("  " + "─" * 50)
+    lines.append("")
+    
+    return "\n".join(lines)
+
+
 def generate_report(filepath: str, args) -> str:
     """Generate the full aging report for a file."""
     filepath = os.path.abspath(filepath)
@@ -199,6 +274,13 @@ def generate_report(filepath: str, args) -> str:
     lines.append(f"  • Size: {format_size(info['size'])}")
     lines.append(f"  • Permissions: {oct(info['mode'])[-3:]}")
     lines.append(f"  • Inode: {info['inode']}")
+    
+    # ── Content Info (for text files) ─────────────────────────────────────
+    content_info = get_file_content_info(filepath)
+    if content_info:
+        lines.append(f"  • Lines: {content_info['lines']:,}")
+        lines.append(f"  • Words: {content_info['words']:,}")
+        lines.append(f"  • Characters: {content_info['characters']:,}")
     lines.append("")
 
     # ── Age Report ──────────────────────────────────────────────────────────
@@ -283,8 +365,16 @@ Examples:
                         help="Output as JSON")
     parser.add_argument("--batch", action="store_true",
                         help="Process multiple files, summary mode")
+    parser.add_argument("--compare", nargs=2, metavar=("FILE1", "FILE2"),
+                        help="Compare ages of two files")
 
     args = parser.parse_args()
+
+    # ── Compare mode ──────────────────────────────────────────────────────
+    if args.compare:
+        file1, file2 = args.compare
+        print(compare_files(file1, file2))
+        return
 
     if args.json:
         results = {}
